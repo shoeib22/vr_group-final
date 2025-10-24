@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - VR Group</title>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- three.js will be imported as a module in the main script -->
+
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configure Tailwind to use Inter font and the Minimal & Elegant (Palette D) palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand': {
+                            'primary': '#334155', /* deep slate for headings */
+                            'secondary': '#F5F7FB',
+                            'text': '#0F1724', /* body text */
+                            'text-muted': '#64748B' /* muted */
+                        },
+                        'accent': {
+                            'yellow': '#2563EB', /* primary blue (was accent-yellow) */
+                            'yellow-dark': '#1D4ED8', /* darker blue */
+                            'red': '#06B6D4', /* cyan (was accent-red) */
+                            'red-dark': '#0891B2' /* darker cyan */
+                        },
+                        'gold': {
+                            '500': '#CBA557',
+                            '600': '#B5944E',
+                        },
+                        'dark-slate': '#182434',
+                        'light-gold': '#F5F7E8'
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                        'grow-vertical': 'grow-vertical auto linear',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        'grow-vertical': {
+                            'from': { transform: 'scaleY(0)' },
+                            'to': { transform: 'scaleY(1)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Palette D - Minimal & Elegant (cool blues) */
+        :root {
+            --bg: #F5F7FB; /* soft cool background */
+            --surface: #FFFFFF; /* card / surface */
+            --text: #0F1724; /* body text */
+            --muted: #64748B; /* muted slate */
+            --accent-primary: #2563EB; /* strong blue */
+            --accent-primary-dark: #1D4ED8; /* darker blue */
+            --accent-secondary: #06B6D4; /* cyan */
+            --accent-secondary-dark: #0891B2; /* darker cyan */
+            --accent-alt: #334155; /* deep slate for headings */
+        }
+
+        body { background-color: var(--bg); color: var(--text); }
+        .bg-white { background-color: var(--surface) !important; }
+        .bg-gray-100 { background-color: rgba(51,65,85,0.03) !important; }
+        .text-gray-700 { color: var(--text) !important; }
+        .text-gray-600, .text-gray-500 { color: var(--muted) !important; }
+        .border-accent-yellow { border-color: var(--accent-primary) !important; }
+        .bg-brand-primary { background-color: var(--accent-alt) !important; }
+        .text-brand-text { color: var(--text) !important; }
+        .text-brand-text-muted { color: var(--muted) !important; }
+        .text-accent-yellow { color: var(--accent-primary) !important; }
+        .text-accent-yellow-dark { color: var(--accent-primary-dark) !important; }
+    /* Gold accent for stats numbers to stand out on dark overlays */
+    .text-gold-500 { color: #CBA557 !important; }
+        .bg-accent-yellow { background-color: var(--accent-primary) !important; }
+        .hover\:bg-accent-yellow-dark:hover { background-color: var(--accent-primary-dark) !important; }
+        .hover\:text-accent-yellow-dark:hover { color: var(--accent-primary-dark) !important; }
+        .text-accent-red { color: var(--accent-secondary) !important; }
+        .bg-accent-red { background-color: var(--accent-secondary) !important; }
+        .hover\:bg-accent-red-dark:hover { background-color: var(--accent-secondary-dark) !important; }
+        .border-t-4.border-accent-yellow { border-color: var(--accent-primary) !important; }
+        .text-accent-yellow-dark { color: var(--accent-primary) !important; }
+
+
+        /* Small style tweaks */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+            background-color: #f8fafc; /* bg-slate-50 as a base */
+            color: #4a5568; /* text-gray-700 */
+        }
+
+        /* Scroll Reveal Animation Styles */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.9s ease-out, transform 0.9s ease-out;
+        }
+        .reveal-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Parallax-like effect for Stats Section */
+        #stats-section { 
+             background-attachment: fixed; /* Creates the parallax effect */
+             background-position: center;
+             background-repeat: no-repeat;
+             background-size: cover;
+             position: relative;
+        }
+        /* Add an overlay to ensure text readability */
+        #stats-section::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             right: 0;
+             bottom: 0;
+             background-color: rgba(51, 65, 85, 0.9); /* brand-primary with opacity */
+             z-index: 1;
+        }
+        #stats-section > div {
+             position: relative; /* Ensure content is above overlay */
+             z-index: 2;
+        }
+
+
+        /* Fallback for broken images */
+        img[onerror] {
+            display: block;
+            position: relative;
+            background-color: #f1f5f9; /* bg-slate-100 */
+            width: 100%;
+            min-height: 200px; /* Ensure it has some height */
+        }
+        img[onerror]::before {
+            content: 'Image unavailable';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #64748b; /* text-slate-500 */
+        }
+
+        /* Active Nav Link Styling */
+        .nav-link.active {
+            color: var(--accent-primary) !important; /* Use the blue accent */
+            font-weight: 600; /* Make active link bold */
+        }
+        
+        /* Custom border image gradient for footer */
+        footer {
+            border-image: linear-gradient(to right, var(--accent-primary), var(--accent-secondary), var(--accent-primary)) 1;
+        }
+
+        /* CSS Animation Timeline Styles */
+        .timeline-scroll-container {
+            /* Define a scroll-timeline that tracks this element's block-axis scroll */
+            scroll-timeline: --timeline-scroll-progress block;
+            
+            /* Enable scroll-snapping */
+            scroll-snap-type: y mandatory;
+            
+            /* Ensure it's scrollable */
+            overflow-y: auto;
+            height: 60vh; /* Fixed height is crucial for scroll-snap and timeline */
+            
+            /* Hide scrollbar */
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Hide scrollbar for Chrome, Safari, Opera */
+        .timeline-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .timeline-item {
+            /* Snap each item to the start of the container */
+            scroll-snap-align: start;
+        }
+        
+        #timeline-progress-bar {
+            /* Link the 'grow-vertical' animation to our named scroll-timeline */
+            animation-timeline: --timeline-scroll-progress;
+            
+            /* Ensure the animation runs forward and pauses at the end */
+            animation-name: grow-vertical;
+            animation-fill-mode: forwards;
+            
+            /* Set the transform origin to the top so it "grows" down */
+            transform-origin: top;
+        }
+
+        /* Fallback for browsers that don't support animation-timeline */
+        @supports (not (animation-timeline: --timeline-scroll-progress)) {
+            #timeline-progress-bar {
+                /* If not supported, just show the full bar */
+                transform: scaleY(1);
+            }
+        }
+        
+        /* Fix for prose list colors */
+        .prose ul > li::before {
+            background-color: var(--muted) !important;
+        }
+        
+        /* Added for Globe */
+        #globe-container {
+            height: 500px; /* Give the container a defined height */
+            cursor: grab;
+            background-color: #334155; /* Match scene background (brand-primary) */
+        }
+        #globe-container:grabbing {
+            cursor: grabbing;
+        }
+
+    </style>
+</head>
+<body class="bg-slate-50 text-brand-text antialiased">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50 transition-shadow duration-300">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="index.html" class="block">
+                <img src="Screenshot 2025-10-23 212850.png" alt="VR Group Logo" class="h-10 w-auto">
+            </a>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex space-x-8" id="desktop-nav">
+                <a href="index.html" data-page="home-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">Home</a>
+                <a href="about.html" data-page="about-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg active">About Us</a>
+                <a href="sectors.html" data-page="sectors-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">Our Sectors</a>
+                <a href="brands.html" data-page="brands-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">Our Brands</a>
+                <a href="contact.html" data-page="contact-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">Contact</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="menu-button" class="md:hidden p-2 rounded-md text-gray-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-yellow-dark">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-white z-[60] p-6 transform transition-transform duration-300 ease-in-out -translate-x-full">
+             <div class="flex justify-between items-center mb-8">
+                <!-- Mobile Logo -->
+                <a href="index.html" class="block">
+                    <img src="Screenshot 2025-10-23 212850.png" alt="VR Group Logo" class="h-10 w-auto">
+                </a>
+                 <button id="close-button" class="p-2 rounded-md text-gray-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-yellow-dark">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                     </svg>
+                 </button>
+             </div>
+             <div class="flex flex-col space-y-6 text-center mt-16" id="mobile-nav">
+                 <a href="index.html" data-page="home-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">Home</a>
+                 <a href="about.html" data-page="about-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium active">About Us</a>
+                 <a href="sectors.html" data-page="sectors-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">Our Sectors</a>
+                 <a href="brands.html" data-page="brands-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">Our Brands</a>
+                 <a href="contact.html" data-page="contact-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">Contact</a>
+             </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+
+        <!-- About Page Content -->
+        <div id="about-page" class="page-content active">
+            <section id="about" class="py-16 md:py-24 bg-white overflow-hidden">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                         <span class="text-accent-yellow-dark font-semibold uppercase tracking-wider">About VR Group</span>
+                         <h1 class="text-4xl md:text-5xl font-bold text-brand-primary mt-2 mb-4">Our Story: Passion, Progress, People</h1>
+                         <p class="text-xl text-gray-600 leading-relaxed">Discover the journey and values that drive VR Group forward across Melbourne, and beyond.</p>
+                    </div>
+
+                    <div class="relative grid md:grid-cols-2 gap-8 items-center mb-16">
+                         <!-- Image Column (slightly overlapping) -->
+                         <div class="reveal md:order-last md:relative md:-ml-12 lg:-ml-20 z-10">
+                             <img src="https://vr-group.com.au/wp-content/uploads/elementor/thumbs/WhatsApp-Image-2025-06-06-at-6.28.08-PM-r6wvundpr9xcy6aehx1olqrp36mtt0yq21mfiixo48.jpeg"
+                                  alt="VR Group Team Collaboration"
+                                  class="rounded-lg shadow-2xl w-full"
+                                  onerror="this.onerror=null;this.src='https://placehold.co/800x650/e2e8f0/334155?text=Our+Team+&+Values';">
+                         </div>
+                        <!-- Text Column -->
+                        <div class="prose prose-lg max-w-none reveal md:order-first md:bg-white md:p-8 lg:p-12 md:rounded-lg md:shadow-xl text-gray-700 z-20">
+                            <h2 class="text-3xl font-bold text-brand-primary mt-0 mb-6">
+                                A Growing Force in Australian Business
+                            </h2>
+                            <p class="text-xl leading-relaxed">
+                                VR Group is a diverse and growing business group based in Melbourne and Tasmania, proudly operating restaurants, supermarkets, and service brands.
+                            </p>
+                            <p>
+                                Built on values of trust, quality, and community, we focus on delivering excellent customer experiences through great food, friendly service, and dependable operations. Our journey reflects passion, progress, and a strong commitment to the people we serve.
+                            </p>
+                             <ul class="space-y-3 mt-8 list-none p-0">
+                                 <li class="flex items-center">
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent-yellow-dark mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                     </svg>
+                                     <span class="font-medium text-lg">Unwavering Trust</span>
+                                 </li>
+                                 <li class="flex items-center">
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent-yellow-dark mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                     </svg>
+                                     <span class="font-medium text-lg">Commitment to Quality</span>
+                                 </li>
+                                 <li class="flex items-center">
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent-yellow-dark mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                     </svg>
+                                     <span class="font-medium text-lg">Focus on Community</span>
+                                 </li>
+                             </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Meet Our Leadership Section -->
+            <section id="leadership" class="py-16 md:py-24 bg-gray-100">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                         <span class="text-accent-red font-semibold uppercase tracking-wider">Our Team</span>
+                         <h2 class="text-4xl md:text-5xl font-bold text-brand-primary mt-2 mb-4">Meet Our Leadership</h2>
+                         <p class="text-xl text-gray-600 leading-relaxed">
+                            Guided by experience and a passion for community, our directors lead VR Group forward.
+                         </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                        <!-- Director 1 -->
+                        <div class="reveal bg-white p-8 rounded-lg shadow-lg text-center transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
+                            <img src="https://placehold.co/150x150/e2e8f0/334155?text=HM" alt="Harsha Reddy Mangammola" class="w-36 h-36 rounded-full mx-auto mb-6 border-4 border-accent-yellow shadow-md">
+                            <h3 class="text-2xl font-bold text-brand-primary mb-1">Harsha Reddy Mangammola</h3>
+                            <p class="text-lg font-medium text-accent-red">Managing Director</p>
+                        </div>
+                        
+                        <!-- Director 2 -->
+                        <div class="reveal bg-white p-8 rounded-lg shadow-lg text-center transition-all duration-300 hover:shadow-2xl hover:-translate-y-1" style="transition-delay: 150ms;">
+                            <img src="https://placehold.co/150x150/e2e8f0/334155?text=PN" alt="Prajjun Reddy Nelakurthi" class="w-36 h-36 rounded-full mx-auto mb-6 border-4 border-accent-yellow shadow-md">
+                            <h3 class="text-2xl font-bold text-brand-primary mb-1">Prajjun Reddy Nelakurthi</h3>
+                            <p class="text-lg font-medium text-accent-red">Director - Finance</p>
+                        </div>
+
+                        <!-- Director 3 -->
+                        <div class="reveal bg-white p-8 rounded-lg shadow-lg text-center transition-all duration-300 hover:shadow-2xl hover:-translate-y-1" style="transition-delay: 300ms;">
+                            <img src="https://placehold.co/150x150/e2e8f0/334155?text=SB" alt="Sharath Reddy Bojja" class="w-36 h-36 rounded-full mx-auto mb-6 border-4 border-accent-yellow shadow-md">
+                            <h3 class="text-2xl font-bold text-brand-primary mb-1">Sharath Reddy Bojja</h3>
+                            <p class="text-lg font-medium text-accent-red">Director - Operations</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+                     
+            <!-- Stats Section -->
+             <section id="stats-section" class="py-20 md:py-32 text-white rounded-lg shadow-inner" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');">
+                 <div class="container mx-auto px-6">
+                     <div class="grid md:grid-cols-3 gap-12 text-center">
+                         <div class="reveal">
+                             <span class="text-5xl lg:text-6xl font-extrabold text-gold-500 block mb-2">15+</span>
+                             <p class="text-xl text-slate-100">Years of Business Excellence</p>
+                         </div>
+                         <div class="reveal" style="transition-delay: 150ms;">
+                             <span class="text-5xl lg:text-6xl font-extrabold text-gold-500 block mb-2">20+</span>
+                             <p class="text-xl text-slate-100">Locations Across Australia</p>
+                         </div>
+                         <div class="reveal" style="transition-delay: 300ms;">
+                             <span class="text-5xl lg:text-6xl font-extrabold text-gold-500 block mb-2">1000s</span>
+                             <p class="text-xl text-slate-100">Happy Customers Served Daily</p>
+                         </div>
+                     </div>
+                 </div>
+             </section>
+            
+            <!-- Global Presence Section -->
+            <section id="global-presence" class="py-16 md:py-24 bg-brand-primary text-brand-text-muted">
+                <div class="container mx-auto px-6 reveal">
+                    <h2 class="text-3xl font-bold text-center text-white mb-4">Our Global Presence</h2>
+                    <p class="text-xl text-center text-slate-300 max-w-2xl mx-auto mb-12">From Australia to India, our group is always growing. Explore our key locations on the interactive globe.</p>
+                    <div id="globe-container" class="w-full rounded-lg overflow-hidden shadow-2xl"></div>
+                </div>
+            </section>
+
+            <!-- Our Journey Section -->
+            <section id="journey" class="py-16 md:py-24 bg-white overflow-hidden">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                         <span class="text-accent-red font-semibold uppercase tracking-wider">Our History</span>
+                         <h2 class="text-4xl md:text-5xl font-bold text-brand-primary mt-2 mb-4">Our Journey</h2>
+                         <p class="text-xl text-gray-600 leading-relaxed">
+                            From a single store in 2017, we've grown by acquiring and building brands that share our commitment to quality.
+                         </p>
+                    </div>
+
+                    <!-- CSS-Driven Animated Timeline -->
+                    <div class="relative max-w-4xl mx-auto reveal">
+                        <!-- Background "Track" Bar -->
+                        <div class="absolute left-1/2 top-0 h-full w-1 -translate-x-1/2 bg-slate-200 rounded-full"></div>
+                        
+                        <!-- Animated "Progress" Bar -->
+                        <div id="timeline-progress-bar" class="absolute left-1/2 top-0 h-full w-1 -translate-x-1/2 bg-gradient-to-b from-accent-red to-accent-yellow rounded-full shadow-lg shadow-blue-500/30"></div>
+
+                        <!-- Scrollable Container -->
+                        <div class="timeline-scroll-container relative w-full p-4">
+                            <!-- Timeline Items -->
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="text-right">
+                                    <span class="text-5xl font-bold text-accent-yellow">2017</span>
+                                </div>
+                                <div class="border-l-4 border-accent-yellow pl-6 py-4">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">IGA St Kilda Rd</h3>
+                                    <p class="text-gray-600">Our journey began with our first IGA Express, establishing our roots in the retail sector.</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="border-r-4 border-accent-red pr-6 py-4 text-right">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">Nando's South Melbourne</h3>
+                                    <p class="text-gray-600">Expanded into the food and hospitality sector with a popular international franchise.</p>
+                                </div>
+                                <div class="text-left">
+                                    <span class="text-5xl font-bold text-accent-red">2018</span>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="text-right">
+                                    <span class="text-5xl font-bold text-accent-yellow">2019</span>
+                                </div>
+                                <div class="border-l-4 border-accent-yellow pl-6 py-4">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">IGA Tasmania</h3>
+                                    <p class="text-gray-600">Grew our retail footprint by opening our second IGA Express in Launceston, Tasmania.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="border-r-4 border-accent-red pr-6 py-4 text-right">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">Spud BAR & Real Estate</h3>
+                                    <p class="text-gray-600">Diversified our portfolio by acquiring Spud BAR in South Melbourne and venturing into the Real Estate sector.</p>
+                                </div>
+                                <div class="text-left">
+                                    <span class="text-5xl font-bold text-accent-red">2020</span>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="text-right">
+                                    <span class="text-5xl font-bold text-accent-yellow">2021</span>
+                                </div>
+                                <div class="border-l-4 border-accent-yellow pl-6 py-4">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">Oporto South Melbourne</h3>
+                                    <p class="text-gray-600">Continued to grow our franchise holdings with the addition of Oporto.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="border-r-4 border-accent-red pr-6 py-4 text-right">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">Patony Pizza Melbourne</h3>
+                                    <p class="text-gray-600">Expanded our restaurant division by acquiring the beloved Patony Pizza.</p>
+                                </div>
+                                <div class="text-left">
+                                    <span class="text-5xl font-bold text-accent-red">2022</span>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="text-right">
+                                    <span class="text-5xl font-bold text-accent-yellow">2023</span>
+                                </div>
+                                <div class="border-l-4 border-accent-yellow pl-6 py-4">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">Henry Hurst's Hurstbridge</h3>
+                                    <p class="text-gray-600">Added another local favorite to our family of restaurants.</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="border-r-4 border-accent-red pr-6 py-4 text-right">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">Godfather Pizza</h3>
+                                    <p class="text-gray-600">Continued our expansion with the takeover of Godfather Pizza.</p>
+                                </div>
+                                <div class="text-left">
+                                    <span class="text-5xl font-bold text-accent-red">2024</span>
+                                </div>
+                            </div>
+
+                            <div class="timeline-item grid grid-cols-2 gap-16 items-center min-h-[60vh]">
+                                <div class="text-right">
+                                    <span class="text-5xl font-bold text-accent-yellow">2025</span>
+                                </div>
+                                <div class="border-l-4 border-accent-yellow pl-6 py-4">
+                                    <h3 class="text-2xl font-semibold text-brand-primary mb-2">Bam Bam Italian</h3>
+                                    <p class="text-gray-600">Welcomed Bam Bam Italian to the VR Group family.</p>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-primary text-slate-300 pt-16 pb-8 border-t-4 border-accent-yellow">
+        <div class="container mx-auto px-6 grid md:grid-cols-3 gap-12 mb-12">
+            <!-- Column 1: About -->
+            <div class="reveal">
+                <img src="Screenshot 2025-10-23 212850.png" alt="VR Group Logo" class="h-12 w-auto mb-4 invert brightness-0">
+                <p class="leading-relaxed text-slate-400">
+                    A multi-industry business operating across food, retail, and construction in Australia. Committed to quality, innovation, and community.
+                </p>
+                <!-- Social Icons Placeholder -->
+                <div class="mt-6 flex space-x-4">
+                    <a href="#" class="text-slate-400 hover:text-accent-yellow transition-colors" aria-label="Facebook">
+                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"> <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                    </a>
+                    <a href="#" class="text-slate-400 hover:text-accent-yellow transition-colors" aria-label="LinkedIn">
+                         <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"> <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.59-11.018-3.714v-2.155z"/> </svg>
+                    </a>
+                     <a href="#" class="text-slate-400 hover:text-accent-yellow transition-colors" aria-label="Instagram">
+                         <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/> </svg>
+                     </a>
+                </div>
+            </div>
+
+            <!-- Column 2: Quick Links -->
+            <div class="reveal" style="transition-delay: 150ms;">
+                <h3 class="text-xl font-semibold text-white mb-4">Quick Links</h3>
+                <ul class="space-y-3 text-slate-400">
+                    <li><a href="index.html" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Home</a></li>
+                    <li><a href="about.html" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> About Us</a></li>
+                    <li><a href="sectors.html" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Our Sectors</a></li>
+                    <li><a href="brands.html" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Our Brands</a></li>
+                    <li><a href="contact.html" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class"group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Contact</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Contact Info -->
+            <div class="reveal" style="transition-delay: 300ms;">
+                <h3 class="text-xl font-semibold text-white mb-4">Get in Touch</h3>
+                <ul class="space-y-4 text-slate-400">
+                    <li class="flex items-start">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                        </svg>
+                        <span>5 Arunta St, Reservoir, VIC</span>
+                    </li>
+                    <li class="flex items-start">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                        </svg>
+                        <a href="mailto:vrgroup013@gmail.com" class="hover:text-accent-yellow transition-colors">vrgroup013@gmail.com</a>
+                    </li>
+                    <li class="flex items-start">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                         </svg>
+                        <a href="tel:+61422422164" class="hover:text-accent-yellow transition-colors">+61 422 422 164</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="container mx-auto px-6 mt-12 border-t border-slate-700 pt-8 text-center text-sm">
+            <p class="text-slate-400">&copy; <span id="current-year"></span> VR Group. All Rights Reserved. Designed with Creativity.</p>
+        </div>
+    </footer>
+
+    <!-- 
+      JavaScript for Mobile Menu, Scroll Animations, Globe, and Current Year
+      We use type="module" to support ES module imports for three.js
+    -->
+    <script type="module">
+        // Import three.js and OrbitControls as ES modules
+        import * as THREE from 'https://cdn.skypack.dev/three@0.128.0';
+        import { OrbitControls } from 'https://cdn.skypack.dev/three@0.128.0/examples/jsm/controls/OrbitControls.js';
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Mobile Menu ---
+            const menuButton = document.getElementById('menu-button');
+            const closeButton = document.getElementById('close-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileNavLinks = document.querySelectorAll('#mobile-nav .mobile-link');
+
+            if (menuButton) {
+                menuButton.addEventListener('click', () => {
+                    mobileMenu.classList.remove('hidden');
+                    // Force a reflow before adding the class to transition
+                    void mobileMenu.offsetWidth;
+                    mobileMenu.classList.add('translate-x-0');
+                    mobileMenu.classList.remove('-translate-x-full');
+                });
+            }
+            
+            function closeMenu() {
+                if (!mobileMenu || mobileMenu.classList.contains('hidden')) return;
+                
+                mobileMenu.classList.add('-translate-x-full');
+                mobileMenu.classList.remove('translate-x-0');
+                mobileMenu.addEventListener('transitionend', () => {
+                    mobileMenu.classList.add('hidden');
+                }, { once: true });
+            }
+
+            if (closeButton) {
+                closeButton.addEventListener('click', closeMenu);
+            }
+            
+            mobileNavLinks.forEach(link => {
+                // We don't need a click listener here anymore
+                // The browser will navigate to the new page, which will load with the menu closed.
+            });
+
+            // --- Scroll Reveal Animations (for all sections except timeline) ---
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('reveal-visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            revealElements.forEach(el => {
+                observer.observe(el);
+            });
+
+            // --- Current Year ---
+             const yearSpan = document.getElementById('current-year');
+             if(yearSpan) {
+                 yearSpan.textContent = new Date().getFullYear();
+             }
+             
+            // --- 3D Globe Logic ---
+            const globeContainer = document.getElementById('globe-container');
+            if (globeContainer) {
+                let scene, camera, renderer, globe, controls;
+
+                // Coordinates for markers
+                const locations = [
+                    { name: "Melbourne", lat: -37.8136, lon: 144.9631 },
+                    { name: "Launceston", lat: -41.4332, lon: 147.1441 },
+                    { name: "Hyderabad", lat: 17.3850, lon: 78.4867 }
+                ];
+
+                function initGlobe() {
+                    // Scene
+                    scene = new THREE.Scene();
+                    // Use a color from your brand palette
+                    scene.background = new THREE.Color(0x334155); // brand-primary
+
+                    // Camera
+                    camera = new THREE.PerspectiveCamera(75, globeContainer.clientWidth / globeContainer.clientHeight, 0.1, 1000);
+                    camera.position.z = 15;
+
+                    // Renderer
+                    renderer = new THREE.WebGLRenderer({ antialias: true });
+                    renderer.setSize(globeContainer.clientWidth, globeContainer.clientHeight);
+                    globeContainer.appendChild(renderer.domElement);
+
+                    // Lighting
+                    const ambientLight = new THREE.AmbientLight(0xffffff, 1.0); 
+                    scene.add(ambientLight);
+                    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+                    directionalLight.position.set(5, 5, 10);
+                    scene.add(directionalLight);
+
+                    // Globe
+                    const geometry = new THREE.SphereGeometry(5, 64, 64);
+                    
+                    // Texture Loader
+                    const textureLoader = new THREE.TextureLoader();
+                    textureLoader.load(
+                        'https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg', // Earth texture
+                        function(texture) {
+                            // On successful load
+                            const material = new THREE.MeshPhongMaterial({
+                                map: texture,
+                                shininess: 30
+                            });
+                            globe = new THREE.Mesh(geometry, material);
+                            scene.add(globe);
+                            addMarkers(); // Add markers only after globe is created
+                            animate(); // Start animation loop
+                        },
+                        undefined, // onProgress callback not needed
+                        function(err) {
+                            // On error
+                            console.error('An error happened while loading the texture.', err);
+                            // Fallback to plain color
+                            const material = new THREE.MeshPhongMaterial({
+                                color: 0xcccccc, 
+                                shininess: 30
+                            });
+                            globe = new THREE.Mesh(geometry, material);
+                            scene.add(globe);
+                            addMarkers(); // Add markers to the fallback globe
+                            animate(); // Start animation loop
+                        }
+                    );
+                    
+                    // Controls
+                    controls = new OrbitControls(camera, renderer.domElement);
+                    controls.enableDamping = true;
+                    controls.dampingFactor = 0.05;
+                    controls.minDistance = 8;  // Zoom in limit
+                    controls.maxDistance = 30; // Zoom out limit
+                    controls.enablePan = false; // Disable panning
+
+                    // Handle Resize
+                    window.addEventListener('resize', onWindowResize, false);
+                }
+                
+                // Function to add markers to the globe
+                function addMarkers() {
+                    if (!globe) return; // Don't add markers if globe isn't loaded
+                    locations.forEach(loc => {
+                        const marker = createMarker(loc.lat, loc.lon);
+                        globe.add(marker);
+                    });
+                }
+
+                // Create a marker
+                function createMarker(lat, lon) {
+                    const markerGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+                    const markerMaterial = new THREE.MeshBasicMaterial({
+                        color: 0x06B6D4, // accent-red (cyan)
+                    });
+                    const marker = new THREE.Mesh(markerGeometry, markerMaterial);
+
+                    const pos = latLonToVector3(lat, lon, 5);
+                    marker.position.copy(pos);
+                    return marker;
+                }
+
+                // Convert Lat/Lon to 3D vector
+                function latLonToVector3(lat, lon, radius) {
+                    const phi = (90 - lat) * (Math.PI / 180);
+                    const theta = (lon + 180) * (Math.PI / 180);
+                    const x = -(radius * Math.sin(phi) * Math.cos(theta));
+                    const z = (radius * Math.sin(phi) * Math.sin(theta));
+                    const y = (radius * Math.cos(phi));
+                    return new THREE.Vector3(x, y, z);
+                }
+
+                // Handle window resize
+                function onWindowResize() {
+                    if (globeContainer.clientWidth > 0 && globeContainer.clientHeight > 0) {
+                        camera.aspect = globeContainer.clientWidth / globeContainer.clientHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(globeContainer.clientWidth, globeContainer.clientHeight);
+                    }
+                }
+
+                // Animation loop
+                function animate() {
+                    requestAnimationFrame(animate);
+                    if (globe) { // Only rotate if globe exists
+                        globe.rotation.y += 0.0005; // Auto-rotate
+                    }
+                    if (controls) controls.update(); // MUST call this for damping
+                    if (renderer) renderer.render(scene, camera);
+                }
+
+                // Check if globeContainer is visible before initializing
+                const globeObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) { // <-- CORRECTED TYPO HERE
+                            if (!renderer) { // Only init once
+                                initGlobe();
+                            }
+                            globeObserver.unobserve(entry.target); // Stop observing once initialized
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                globeObserver.observe(globeContainer);
+            }
+        });
+    </script>
+
+</body>
+</html>
+
